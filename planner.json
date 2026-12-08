@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "status": "experimental",
+  "repository": "https://github.com/open-orbit/orbit-planner",
+  "specificationSource": "https://github.com/open-orbit/orbit/tree/dce4ec5c5df409b11f987a24daaa9f5f34fa69cb",
+  "supportedSpecificationVersions": [
+    "0.2.0-draft.1"
+  ],
+  "resources": [
+    "src/orbit_planner/contracts/tools.json",
+    "fixtures/planning-site.json",
+    "tests/test_planner.py"
+  ],
+  "entryPoints": {
+    "readme": "README.md",
+    "agents": "AGENTS.md",
+    "readingList": "llms.txt"
+  },
+  "validationCommand": "python -m unittest discover -s tests -v",
+  "toolDefinitions": "src/orbit_planner/contracts/tools.json",
+  "permissions": {
+    "read": [
+      "search_entities",
+      "inspect_entity",
+      "analyze_work_package"
+    ],
+    "propose": [
+      "propose_work_window"
+    ],
+    "approve-proposals": []
+  },
+  "review": "Host-bound human identity authorizes simulation only.",
+  "supportedExecutionActions": []
+}

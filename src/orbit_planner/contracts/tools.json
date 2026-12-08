@@ -1,0 +1,570 @@
+{
+  "version": "0.2.0-draft.1",
+  "tools": [
+    {
+      "name": "search_entities",
+      "description": "Rank local entity kinds, vocabulary and links.",
+      "permission": "read",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "format": "uri",
+                  "maxLength": 512
+                },
+                "kind": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "score": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "matchedTerms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "relatedMatches": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "format": "uri",
+                    "maxLength": 512
+                  }
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "format": "uri",
+                  "maxLength": 512
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "score",
+                "matchedTerms",
+                "relatedMatches",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "revision",
+          "query",
+          "matches"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "inspect_entity",
+      "description": "Return one local entity and its source evidence.",
+      "permission": "read",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "entity": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "provenance"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "format": "uri",
+                "maxLength": 512
+              },
+              "system": {
+                "type": "string",
+                "minLength": 1,
+                "format": "uri",
+                "maxLength": 512
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uri": {
+                "type": "string",
+                "minLength": 1,
+                "format": "uri",
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "id",
+              "system",
+              "revision",
+              "uri"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "revision",
+          "entity",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analyze_work_package",
+      "description": "Check spatial overlap, explicit constraints and resource evidence.",
+      "permission": "read",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "maxLength": 512
+          },
+          "window": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "package"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "maxLength": 512
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "window": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "severity": {
+                  "enum": [
+                    "blocker",
+                    "unknown"
+                  ]
+                },
+                "references": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "format": "uri",
+                    "maxLength": 512
+                  },
+                  "minItems": 1
+                },
+                "window": {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                    },
+                    "end": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "code",
+                "severity",
+                "references",
+                "window"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "status": {
+            "enum": [
+              "blocked",
+              "unresolved",
+              "within-tested-constraints"
+            ]
+          }
+        },
+        "required": [
+          "package",
+          "revision",
+          "window",
+          "findings",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_work_window",
+      "description": "Compare candidate windows and return a reviewable proposal.",
+      "permission": "propose",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "maxLength": 512
+          },
+          "windows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "package",
+          "windows"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "action": {
+            "const": "reschedule-work-package"
+          },
+          "package": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "maxLength": 512
+          },
+          "twinId": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "maxLength": 512
+          },
+          "baselineRevision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "snapshotSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assessed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "package": {
+                  "type": "string",
+                  "minLength": 1,
+                  "format": "uri",
+                  "maxLength": 512
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "window": {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                    },
+                    "end": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "additionalProperties": false
+                },
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "severity": {
+                        "enum": [
+                          "blocker",
+                          "unknown"
+                        ]
+                      },
+                      "references": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "format": "uri",
+                          "maxLength": 512
+                        },
+                        "minItems": 1
+                      },
+                      "window": {
+                        "type": "object",
+                        "properties": {
+                          "start": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                          },
+                          "end": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,6})?(?:Z|(?!-00:00)[+-]\\d{2}:\\d{2})$"
+                          }
+                        },
+                        "required": [
+                          "start",
+                          "end"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "severity",
+                      "references",
+                      "window"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "status": {
+                  "enum": [
+                    "blocked",
+                    "unresolved",
+                    "within-tested-constraints"
+                  ]
+                }
+              },
+              "required": [
+                "package",
+                "revision",
+                "window",
+                "findings",
+                "status"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "status": {
+            "enum": [
+              "proposal-only",
+              "no-supported-candidate"
+            ]
+          },
+          "requiresHumanApproval": {
+            "const": true
+          },
+          "proposalSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "action",
+          "package",
+          "twinId",
+          "baselineRevision",
+          "snapshotSha256",
+          "window",
+          "assessed",
+          "status",
+          "requiresHumanApproval",
+          "proposalSha256"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

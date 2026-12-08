@@ -1,0 +1,23 @@
+name: Verify ORBIT agent reference
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: open-orbit/orbit-python
+          ref: 60d42512c6fb3b08e748d3135b5ee34f17d09c60
+          path: dependencies/orbit-python
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ./dependencies/orbit-python .
+      - run: python -m unittest discover -s tests -v

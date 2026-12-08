@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-orbit-planner"
+version = "0.2.0.dev1"
+description = "Local ORBIT constraint analysis, planning proposals and agent contracts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0 AND CC-BY-4.0"
+license-files = ["LICENSES/*.txt"]
+dependencies = ["open-orbit-sdk==0.2.0.dev1", "jsonschema==4.26.0"]
+
+[project.scripts]
+orbit-plan = "orbit_planner.cli:main"
+
+[tool.setuptools.package-data]
+orbit_planner = ["contracts/*.json"]
